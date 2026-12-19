@@ -33,6 +33,7 @@ import {
 import { AURA_MODE_LIST } from '../data/modes';
 import { ConfirmDialog } from './ConfirmDialog';
 import { SettingsFloatingSelect } from './SettingsFloatingSelect';
+import { InstallAppCard } from './InstallAppCard';
 
 interface SettingsScreenProps {
   profile: UserProfile;
@@ -47,7 +48,9 @@ interface SettingsScreenProps {
   } | null;
   isMatureUnlocked?: boolean;
   isPrivacyMode?: boolean;
+  canInstallApp: boolean;
   onBack: () => void;
+  onInstallApp: () => Promise<void>;
   onUpdateSettings: (patch: Partial<AssistantSettings>) => void;
   onSelectMode?: (modeId: string) => void;
   onLockMatureModes?: () => void;
@@ -123,7 +126,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   messageCount,
   isMatureUnlocked = false,
   isPrivacyMode = false,
+  canInstallApp,
   onBack,
+  onInstallApp,
   onUpdateSettings,
   onSelectMode,
   onLockMatureModes,
@@ -283,6 +288,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       </header>
 
       <main className="flex-1 w-full max-w-4xl mx-auto px-4 py-6 pb-20">
+        <InstallAppCard canInstall={canInstallApp} onInstall={onInstallApp} />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
           {/* 1. AI ASSISTANT, PERSONA MODES & LANGUAGE */}
           <section className="rounded-2xl bg-white dark:bg-[#111622] border border-slate-200/80 dark:border-slate-800 p-5 space-y-4 shadow-xs">

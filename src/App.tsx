@@ -67,6 +67,7 @@ import { HomeScreen, type LiveSessionControls, type LiveSessionStatus } from './
 import { FloatingLiveCallBar } from './components/FloatingLiveCallBar';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { getAuraMode } from './data/modes';
+import type { BeforeInstallPromptEvent } from './types/pwa';
 
 const AuthScreen = lazy(() =>
   import('./components/AuthScreen').then((m) => ({ default: m.AuthScreen })),
@@ -141,6 +142,7 @@ function mapFirebaseAuthError(err: unknown): string {
 
 function AppContent() {
   const [authReady, setAuthReady] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [settings, setSettings] = useState<AssistantSettings>(DEFAULT_SETTINGS);
@@ -197,6 +199,32 @@ function AppContent() {
   const matureUnlockTokenRef = useRef<string | null>(null);
   const [pendingMatureModeId, setPendingMatureModeId] = useState<string | null>(null);
   const lastLocalSettingsWriteAtRef = useRef<number>(0);
+
+  useEffect(() => {
+    const handleBeforeInstallPrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as BeforeInstallPromptEvent);
+    };
+    const handleAppInstalled = () => setInstallPrompt(null);
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (!installPrompt) {
+      return;
+    }
+    await installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setInstallPrompt(null);
+    }
+  };
 
   useEffect(() => {
     matureUnlockTokenRef.current = matureUnlockToken;
@@ -1336,7 +1364,9 @@ function AppContent() {
               ownerBiometric={ownerBiometric}
               verifiedOwner={verifiedOwner}
               isMatureUnlocked={Boolean(matureUnlockToken)}
+              canInstallApp={Boolean(installPrompt)}
               onBack={() => setActiveScreen('home')}
+              onInstallApp={handleInstallApp}
               onUpdateSettings={handleUpdateSettings}
               onSelectMode={handleSelectPersonaMode}
               onLockMatureModes={handleLockMatureModes}
