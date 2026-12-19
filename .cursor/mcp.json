@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "morphic": {
+      "url": "https://mcp.morphic.com/mcp",
+      "headers": {},
+      "oauth_client_id": "https://api.morphic.com/v1/oauth/clients/grok-bot.json"
+    }
+  }
+}

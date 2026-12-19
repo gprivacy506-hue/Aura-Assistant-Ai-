@@ -1,0 +1,206 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'signInProvider', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'signInProvider', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && data.signInProvider is string && data.signInProvider.size() >= 1 && data.signInProvider.size() <= 50
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserSettings(data, userId) {
+      return data.keys().hasAll(['userId', 'assistantName', 'responseStyle', 'voiceName', 'theme', 'updatedAt'])
+        && data.keys().hasOnly([
+          'userId', 'assistantName', 'responseStyle', 'voiceName', 'speechSpeed',
+          'preferredLanguage', 'personalization', 'theme', 'voiceOutputEnabled',
+          'autoPlayVoice', 'noiseSuppression', 'autoSendVoice', 'liveCaptions',
+          'notificationsEnabled', 'saveChatHistory', 'reducedMotion', 'updatedAt'
+        ])
+        && data.userId is string && data.userId == userId && isValidId(data.userId)
+        && data.assistantName is string && data.assistantName.size() >= 1 && data.assistantName.size() <= 40
+        && data.responseStyle in ['balanced', 'concise', 'detailed', 'creative']
+        && data.voiceName in ['Kore', 'Zephyr', 'Puck', 'Charon', 'Fenrir']
+        && (!('speechSpeed' in data) || (data.speechSpeed is number && data.speechSpeed >= 0.5 && data.speechSpeed <= 2.0))
+        && (!('preferredLanguage' in data) || (data.preferredLanguage is string && data.preferredLanguage.size() <= 40))
+        && (!('personalization' in data) || (data.personalization is string && data.personalization.size() <= 500))
+        && data.theme in ['light', 'dark', 'system']
+        && (!('voiceOutputEnabled' in data) || data.voiceOutputEnabled is bool)
+        && (!('autoPlayVoice' in data) || data.autoPlayVoice is bool)
+        && (!('noiseSuppression' in data) || data.noiseSuppression is bool)
+        && (!('autoSendVoice' in data) || data.autoSendVoice is bool)
+        && (!('liveCaptions' in data) || data.liveCaptions is bool)
+        && (!('notificationsEnabled' in data) || data.notificationsEnabled is bool)
+        && (!('saveChatHistory' in data) || data.saveChatHistory is bool)
+        && (!('reducedMotion' in data) || data.reducedMotion is bool)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data, userId, messageId) {
+      return data.keys().hasAll(['id', 'userId', 'role', 'content', 'mode', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'role', 'content', 'mode', 'attachmentNames', 'createdAt'])
+        && data.id is string && data.id == messageId && isValidId(data.id)
+        && data.userId is string && data.userId == userId && isValidId(data.userId)
+        && data.role in ['user', 'assistant']
+        && data.content is string && data.content.size() <= 32000
+        && data.mode in ['text', 'voice', 'live']
+        && (!('attachmentNames' in data) || (
+          data.attachmentNames is list
+          && data.attachmentNames.size() <= 5
+          && (data.attachmentNames.size() == 0 || (data.attachmentNames[0] is string && data.attachmentNames[0].size() <= 255))
+        ))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidUploadedFile(data, userId, fileId) {
+      return data.keys().hasAll(['id', 'userId', 'name', 'mimeType', 'size', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'name', 'mimeType', 'size', 'createdAt'])
+        && data.id is string && data.id == fileId && isValidId(data.id)
+        && data.userId is string && data.userId == userId && isValidId(data.userId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 255
+        && data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 128
+        && data.size is number && data.size >= 0 && data.size <= 25000000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidOwnerBiometric(data, userId, biometricId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'ownerName', 'enabled', 'consentAccepted',
+          'consentTimestamp', 'algorithm', 'templateVersion', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'ownerName', 'enabled', 'consentAccepted',
+          'consentTimestamp', 'algorithm', 'templateVersion',
+          'encryptedTemplate', 'iv', 'salt', 'pinHash', 'pinSalt',
+          'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == biometricId && isValidId(data.id)
+        && data.userId is string && data.userId == userId && isValidId(data.userId)
+        && data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 100
+        && data.enabled is bool
+        && data.consentAccepted is bool
+        && data.consentTimestamp is string && data.consentTimestamp.size() <= 64
+        && data.algorithm is string && data.algorithm.size() >= 1 && data.algorithm.size() <= 64
+        && data.templateVersion is number && data.templateVersion >= 1 && data.templateVersion <= 100
+        && (!('encryptedTemplate' in data) || (data.encryptedTemplate is string && data.encryptedTemplate.size() <= 16000))
+        && (!('iv' in data) || (data.iv is string && data.iv.size() <= 128))
+        && (!('salt' in data) || (data.salt is string && data.salt.size() <= 128))
+        && (!('pinHash' in data) || (data.pinHash is string && data.pinHash.size() <= 256))
+        && (!('pinSalt' in data) || (data.pinSalt is string && data.pinSalt.size() <= 128))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt is timestamp
+        && incoming().updatedAt is timestamp;
+      allow update: if isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt is timestamp
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'signInProvider', 'updatedAt']);
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /settings/{settingId} {
+        allow get: if isValidId(userId) && isValidId(settingId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(settingId) && isOwner(userId)
+          && isValidUserSettings(incoming(), userId)
+          && incoming().updatedAt is timestamp;
+        allow update: if isValidId(userId) && isValidId(settingId) && isOwner(userId)
+          && isValidUserSettings(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().updatedAt is timestamp
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'assistantName', 'responseStyle', 'voiceName', 'speechSpeed',
+            'preferredLanguage', 'personalization', 'theme', 'voiceOutputEnabled',
+            'autoPlayVoice', 'noiseSuppression', 'autoSendVoice', 'liveCaptions',
+            'notificationsEnabled', 'saveChatHistory', 'reducedMotion', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(settingId) && isOwner(userId);
+      }
+
+      match /messages/{messageId} {
+        allow get: if isValidId(userId) && isValidId(messageId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(messageId) && isOwner(userId)
+          && isValidChatMessage(incoming(), userId, messageId)
+          && incoming().createdAt is timestamp;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(messageId) && isOwner(userId);
+      }
+
+      match /files/{fileId} {
+        allow get: if isValidId(userId) && isValidId(fileId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(fileId) && isOwner(userId)
+          && isValidUploadedFile(incoming(), userId, fileId)
+          && incoming().createdAt is timestamp;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(fileId) && isOwner(userId);
+      }
+
+      match /biometrics/{biometricId} {
+        allow get: if isValidId(userId) && isValidId(biometricId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(biometricId) && isOwner(userId)
+          && isValidOwnerBiometric(incoming(), userId, biometricId)
+          && incoming().createdAt is timestamp
+          && incoming().updatedAt is timestamp;
+        allow update: if isValidId(userId) && isValidId(biometricId) && isOwner(userId)
+          && isValidOwnerBiometric(incoming(), userId, biometricId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt is timestamp
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'ownerName', 'enabled', 'consentAccepted', 'consentTimestamp',
+              'algorithm', 'templateVersion', 'encryptedTemplate', 'iv', 'salt', 'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['enabled', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['pinHash', 'pinSalt', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'enabled', 'consentAccepted', 'encryptedTemplate', 'iv', 'salt', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(biometricId) && isOwner(userId);
+      }
+    }
+  }
+}

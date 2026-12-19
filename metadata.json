@@ -1,0 +1,12 @@
+{
+  "name": "Remix Aura",
+  "description": "Personal AI Assistant with live voice orb, voice input, multimodal chat, and synchronized preferences.",
+  "requestFramePermissions": [
+    "microphone",
+    "camera",
+    "display-capture"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
