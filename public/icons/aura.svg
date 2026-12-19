@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fff5a2"/>
+      <stop offset=".36" stop-color="#ffbf24"/>
+      <stop offset=".7" stop-color="#ff7800"/>
+      <stop offset="1" stop-color="#ffe76c"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".58" stop-color="#d8e6ff"/>
+      <stop offset="1" stop-color="#53caff"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#11eaff"/>
+      <stop offset=".55" stop-color="#1689ff"/>
+      <stop offset="1" stop-color="#bd47ff"/>
+    </linearGradient>
+    <radialGradient id="background" cx=".5" cy=".42" r=".8">
+      <stop stop-color="#061b4d"/>
+      <stop offset=".72" stop-color="#03091d"/>
+      <stop offset="1" stop-color="#01030d"/>
+    </radialGradient>
+    <filter id="glow" x="-.5" y="-.5" width="2" height="2">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="76" fill="url(#background)"/>
+  <path d="M66 248C79 126 163 66 256 71c105 6 177 77 191 174M35 389c48 72 129 107 220 103 93-4 170-45 217-114"
+        fill="none" stroke="url(#blue)" stroke-width="7" opacity=".9" filter="url(#glow)"/>
+  <path d="M82 220C105 133 174 96 242 95M429 222c-7-43-24-76-51-101M426 341c-16 40-43 69-80 88"
+        fill="none" stroke="#286cff" stroke-width="2" opacity=".8"/>
+  <path d="M113 315 215 123h82l111 192h-83l-69-121-62 121z"
+        fill="url(#silver)" stroke="#ffbf39" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m187 274 69-115 68 115h-48l-20-35-20 35z" fill="#03091d"/>
+  <path d="M205 274h103l19 32H189z" fill="url(#blue)" opacity=".9"/>
+  <path d="M62 352c78-64 184-112 288-151 61-23 112-22 108 5-5 32-93 61-181 97-76 31-156 82-209 78-32-3-29-23-6-42"
+        fill="none" stroke="url(#gold)" stroke-width="24" stroke-linecap="round" filter="url(#glow)"/>
+  <path d="M62 352c78-64 184-112 288-151 61-23 112-22 108 5-5 32-93 61-181 97-76 31-156 82-209 78-32-3-29-23-6-42"
+        fill="none" stroke="#fff1a8" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+  <path d="M153 103 167 119 181 103 178 128 157 128zM333 101l13 16 15-15-4 24h-21z"
+        fill="#168eff" stroke="#a8f9ff" stroke-width="3"/>
+  <path d="M246 48 256 28l10 20-10 15zM202 72l9-15 10 18-10 13zM292 74l10-17 10 16-11 13z"
+        fill="url(#gold)" stroke="#fff1a1" stroke-width="3"/>
+  <path d="M213 89 225 65l15 24M240 91 256 24l16 67M272 90l15-25 13 25"
+        fill="none" stroke="url(#gold)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M204 93c34 15 71 15 105 0l-7 20c-31 13-61 13-91 0z"
+        fill="url(#gold)" stroke="#fff0a0" stroke-width="4"/>
+  <g fill="#ffe45e" stroke="#ff9a12" stroke-width="3">
+    <circle cx="211" cy="68" r="8"/><circle cx="256" cy="27" r="10"/><circle cx="301" cy="68" r="8"/>
+  </g>
+  <g transform="translate(0 40)" fill="none" stroke="#f7fbff" stroke-linecap="round">
+    <rect x="248" y="264" width="16" height="39" rx="8" fill="#fff" stroke="none"/>
+    <path d="M238 285v5a18 18 0 0 0 36 0v-5M256 308v10m-11 0h22" stroke-width="5"/>
+    <path d="M229 278v15m-9-11v8m63-12v15m9-11v8" stroke="#13dfff" stroke-width="4"/>
+  </g>
+  <text x="256" y="405" text-anchor="middle" font-family="Arial,sans-serif" font-size="46" font-weight="700" letter-spacing="2">
+    <tspan fill="url(#gold)">A</tspan><tspan fill="#f3f5ff">ura</tspan>
+  </text>
+  <path d="M154 414c55-17 149-17 204 0" fill="none" stroke="url(#gold)" stroke-width="3"/>
+  <text x="256" y="440" text-anchor="middle" fill="#f1f5ff" font-family="Arial,sans-serif" font-size="13" letter-spacing="2.2">YOUR SMART AI ASSISTANT</text>
+  <text x="256" y="472" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="15" font-style="italic">Created by <tspan fill="#ffc52e" font-weight="700">Ansar</tspan></text>
+  <path d="M201 478c35 7 76 7 111 0" fill="none" stroke="#ffc52e" stroke-width="2"/>
+</svg>
