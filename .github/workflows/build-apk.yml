@@ -30,10 +30,6 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Install Android SDK 37
-        run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" "build-tools;35.0.0"
-
       - name: Install dependencies
         run: npm ci --legacy-peer-deps
 
