@@ -5,12 +5,13 @@ import type {
   StudioVoiceStyle,
   VideoAspectRatio,
 } from './types';
+import { apiUrl } from '../../utils/apiEndpoint';
 
 async function postJson<T>(url: string, body: unknown, timeoutMs = 310000): Promise<T> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(url, {
+    const res = await fetch(apiUrl(url), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

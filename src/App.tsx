@@ -67,6 +67,7 @@ import { HomeScreen, type LiveSessionControls, type LiveSessionStatus } from './
 import { FloatingLiveCallBar } from './components/FloatingLiveCallBar';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { getAuraMode } from './data/modes';
+import { apiUrl } from './utils/apiEndpoint';
 
 const AuthScreen = lazy(() =>
   import('./components/AuthScreen').then((m) => ({ default: m.AuthScreen })),
@@ -306,7 +307,7 @@ function AppContent() {
           ensureUserProfile(user),
           (async () => {
             const token = await user.getIdToken();
-            const res = await fetch('/api/auth/session-context', {
+            const res = await fetch(apiUrl('/api/auth/session-context'), {
               headers: { Authorization: `Bearer ${token}` },
             });
             if (!res.ok) return null;
@@ -916,7 +917,7 @@ function AppContent() {
 
       if (!entry && typeof navigator !== 'undefined' && navigator.onLine) {
         try {
-          const res = await fetch('/api/tts', {
+          const res = await fetch(apiUrl('/api/tts'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

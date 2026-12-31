@@ -1,0 +1,56 @@
+name: Build Aura Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      server_url:
+        description: "Optional HTTPS backend URL, for example https://aura.example.com"
+        required: false
+        type: string
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-37" "build-tools;34.0.0"
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Build and sync app
+        env:
+          VITE_API_BASE_URL: ${{ inputs.server_url }}
+        run: |
+          npm run build
+          npx cap sync android
+
+      - name: Build debug APK
+        run: cd android && ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aura-AI-Assistant-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

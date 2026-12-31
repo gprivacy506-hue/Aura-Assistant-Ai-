@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { apiUrl, apiWebSocketUrl } from '../utils/apiEndpoint';
 import { Settings, WifiOff, AlertCircle, X, RefreshCw, Shield, ArrowLeft, ExternalLink } from 'lucide-react';
 import type {
   AssistantSettings,
@@ -405,7 +406,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
       try {
         if (!audioEntry) {
-          const res = await fetch('/api/tts', {
+          const res = await fetch(apiUrl('/api/tts'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -649,7 +650,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         }
         const activeProfile = profileRef.current;
 
-        const res = await fetch('/api/chat', {
+        const res = await fetch(apiUrl('/api/chat'), {
           method: 'POST',
           headers,
           body: JSON.stringify({
@@ -1351,7 +1352,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         const timeoutId = window.setTimeout(() => controller.abort(), 25000);
         try {
           const audioBase64 = await blobToBase64(blob);
-          const res = await fetch('/api/transcribe', {
+          const res = await fetch(apiUrl('/api/transcribe'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             signal: controller.signal,
@@ -1464,7 +1465,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       if (uid) {
         void (async () => {
           try {
-            const ticketRes = await fetch('/api/stt/session', {
+            const ticketRes = await fetch(apiUrl('/api/stt/session'), {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ uid, settings: settingsRef.current }),
@@ -1483,9 +1484,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               return;
             }
 
-            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
             const wsPath = ticketData.wsPath || '/ws/stt';
-            const wsUrl = `${protocol}//${window.location.host}${wsPath}?sessionId=${encodeURIComponent(ticketData.sessionId)}`;
+            const wsUrl = apiWebSocketUrl(`${wsPath}?sessionId=${encodeURIComponent(ticketData.sessionId)}`);
             const ws = new WebSocket(wsUrl);
             sttWsRef.current = ws;
             sttSetupReadyRef.current = false;
@@ -1935,7 +1935,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           ticketHeaders['x-mature-unlock-token'] = matureUnlockTokenRef.current;
         }
 
-        const ticketRes = await fetch('/api/live/session', {
+        const ticketRes = await fetch(apiUrl('/api/live/session'), {
           method: 'POST',
           headers: ticketHeaders,
           body: JSON.stringify({
@@ -2014,9 +2014,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         processor.connect(inputCtx.destination);
 
         // 4. Connect WebSocket to /ws/live with single-use ticket
-        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
         const wsPath = ticketData.wsPath || '/ws/live';
-        const wsUrl = `${protocol}//${window.location.host}${wsPath}?sessionId=${encodeURIComponent(ticketData.sessionId)}`;
+        const wsUrl = apiWebSocketUrl(`${wsPath}?sessionId=${encodeURIComponent(ticketData.sessionId)}`);
         const ws = new WebSocket(wsUrl);
         liveWsRef.current = ws;
         liveSetupReadyRef.current = false;

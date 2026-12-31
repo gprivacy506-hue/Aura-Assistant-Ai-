@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Eye, EyeOff, Lock, X } from 'lucide-react';
 import { getAuraMode } from '../data/modes';
+import { apiUrl } from '../utils/apiEndpoint';
 
 interface MatureModePinModalProps {
   open: boolean;
@@ -48,7 +49,7 @@ export const MatureModePinModal: React.FC<MatureModePinModalProps> = ({
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch('/api/mature/unlock', {
+      const res = await fetch(apiUrl('/api/mature/unlock'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ pin: cleanPin }),
